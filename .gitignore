@@ -5,4 +5,4 @@
 *.tmp
 .DS_Store
 .RDataTmp
-.RDataTmp1
+.RDataTmp1data/discharge_raw.csv
