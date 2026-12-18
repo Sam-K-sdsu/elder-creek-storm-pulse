@@ -29,7 +29,7 @@ The animation represents modeled pulse arrival through the synthetic network. It
 
 ## Raw discharge data
 
-The file `data/discharge_raw.csv` is not included in this repository because it exceeds GitHub's 100 MB file limit.
+The file `data/discharge_raw.csv` is not included in this repository because it exceeds GitHub's 100 MB file limit it contains the full USGS period for elder creek for this project replace the file with `event.cssv` located in the data folder.
 
 To reproduce the analysis:
 
