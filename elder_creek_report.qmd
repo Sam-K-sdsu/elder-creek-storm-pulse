@@ -1,0 +1,517 @@
+# Storm Pulse Through a Synthetic Stream Network
+
+**Author:** Samantha Kohnen
+
+# Elder Creek Watershed
+
+This report analyzes the December 2004 storm pulse through a synthetic stream network in the Elder Creek watershed near Paskenta, California.
+
+## Storm event
+
+The selected storm event occurred from December 25 through December 30, 2004. The event was analyzed using hourly precipitation and discharge data for the Elder Creek watershed near Paskenta, California.
+
+```{r}
+library(readr)
+library(dplyr)
+library(knitr)
+
+event_report <- read_csv(
+  "data/event_with_effective_precipitation.csv",
+  show_col_types = FALSE
+) %>%
+  mutate(
+    time = as.POSIXct(
+      time,
+      tz = "UTC"
+    )
+  )
+
+runoff_coefficient <- 0.3172
+
+storm_metrics <- tibble(
+  metric = c(
+    "Storm start",
+    "Storm end",
+    "Number of hourly records",
+    "Total precipitation",
+    "Maximum hourly precipitation",
+    "Runoff coefficient",
+    "Total effective precipitation",
+    "Maximum effective precipitation"
+  ),
+
+  value = c(
+    format(
+      min(event_report$time),
+      "%Y-%m-%d %H:%M UTC"
+    ),
+
+    format(
+      max(event_report$time),
+      "%Y-%m-%d %H:%M UTC"
+    ),
+
+    paste(
+      nrow(event_report),
+      "hourly records"
+    ),
+
+    paste(
+      round(
+        sum(
+          event_report$precip_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm"
+    ),
+
+    paste(
+      round(
+        max(
+          event_report$precip_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm/hr"
+    ),
+
+    as.character(
+      runoff_coefficient
+    ),
+
+    paste(
+      round(
+        sum(
+          event_report$effective_precipitation_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm"
+    ),
+
+    paste(
+      round(
+        max(
+          event_report$effective_precipitation_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm/hr"
+    )
+  )
+)
+
+knitr::kable(
+  storm_metrics,
+  caption = "December 2004 storm-event metrics"
+)
+```
+
+## Synthetic stream network
+
+The Elder Creek synthetic stream network was derived from a one-meter DEM-based hydrologic workflow in ArcGIS Pro. Each reach contains a unique reach identifier, upstream and downstream node identifiers, Strahler stream order, reach length, elevation attributes, and directed slope.
+
+The network is represented as a directed stream system flowing toward the USGS gage. Reach length is reported in meters, and Strahler order describes the relative branching structure of the network.
+
+```{r}
+library(sf)
+library(dplyr)
+library(knitr)
+
+reaches_report <- readRDS(
+  "data/reaches_clean.rds"
+)
+
+network_metrics <- tibble(
+  metric = c(
+    "Number of reaches",
+    "Number of network nodes",
+    "Minimum Strahler order",
+    "Maximum Strahler order",
+    "Minimum reach length",
+    "Maximum reach length",
+    "Missing reach lengths",
+    "Missing directed slopes",
+    "Negative slopes"
+  ),
+
+  value = c(
+    nrow(reaches_report),
+
+    length(
+      unique(
+        c(
+          reaches_report$from_node,
+          reaches_report$to_node
+        )
+      )
+    ),
+
+    min(
+      reaches_report$strahler_o,
+      na.rm = TRUE
+    ),
+
+    max(
+      reaches_report$strahler_o,
+      na.rm = TRUE
+    ),
+
+    paste(
+      round(
+        min(
+          reaches_report$length_m,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "m"
+    ),
+
+    paste(
+      round(
+        max(
+          reaches_report$length_m,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "m"
+    ),
+
+    sum(
+      is.na(
+        reaches_report$length_m
+      )
+    ),
+
+    sum(
+      is.na(
+        reaches_report$slope_dec
+      )
+    ),
+
+    sum(
+      reaches_report$slope_dec < 0,
+      na.rm = TRUE
+    )
+  )
+)
+
+knitr::kable(
+  network_metrics,
+  caption = "Elder Creek synthetic stream-network metrics"
+)
+```
+
+## Effective precipitation
+
+Effective precipitation represents the portion of measured precipitation treated as direct storm runoff in the simplified model. A basin-wide runoff coefficient of 0.3172 was applied to each hourly precipitation value.
+
+```{r}
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+
+effective_event <- read_csv(
+  "data/event_with_effective_precipitation.csv",
+  show_col_types = FALSE
+) %>%
+  mutate(
+    time = as.POSIXct(
+      time,
+      tz = "UTC"
+    )
+  )
+
+effective_peak <- effective_event %>%
+  slice_max(
+    effective_precipitation_mm,
+    n = 1,
+    with_ties = FALSE
+  )
+
+effective_metrics <- tibble(
+  metric = c(
+    "Runoff coefficient",
+    "Total precipitation",
+    "Total effective precipitation",
+    "Effective precipitation fraction",
+    "Maximum effective precipitation",
+    "Time of maximum effective precipitation"
+  ),
+
+  value = c(
+    "0.3172",
+
+    paste(
+      round(
+        sum(
+          effective_event$precip_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm"
+    ),
+
+    paste(
+      round(
+        sum(
+          effective_event$effective_precipitation_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm"
+    ),
+
+    "31.72%",
+
+    paste(
+      round(
+        max(
+          effective_event$effective_precipitation_mm,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "mm/hr"
+    ),
+
+    format(
+      effective_peak$time,
+      "%Y-%m-%d %H:%M UTC"
+    )
+  )
+)
+
+knitr::kable(
+  effective_metrics,
+  caption = "Effective-precipitation metrics"
+)
+
+ggplot(
+  effective_event,
+  aes(
+    x = time
+  )
+) +
+
+  geom_col(
+    aes(
+      y = precip_mm
+    ),
+    fill = "#9CCAE5",
+    width = 3600 * 0.8
+  ) +
+
+  geom_line(
+    aes(
+      y = effective_precipitation_mm
+    ),
+    color = "#17324D",
+    linewidth = 0.9
+  ) +
+
+  labs(
+    title = "Observed and effective precipitation",
+    x = "Time (UTC)",
+    y = "Precipitation (mm/hr)"
+  ) +
+
+  theme_minimal() +
+
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      color = "#17324D"
+    ),
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Pulse routing
+
+The storm pulse was routed through the synthetic network using a length-based effective travel-time model. Each reach was assigned a travel time based on its length and the calibrated effective travel-time coefficient. Downstream reaches inherited the latest arrival time from their upstream branches.
+
+This approach represents modeled pulse arrival through the network. It does not estimate physical channel velocity, flow depth, or discharge within individual reaches.
+
+```{r}
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+
+routing_report <- read_csv(
+  "data/routing_reaches.csv",
+  show_col_types = FALSE
+)
+
+gage_reach_id <- 1321
+
+gage_routing <- routing_report %>%
+  filter(
+    reach_id == gage_reach_id
+  )
+
+routing_metrics <- tibble(
+  metric = c(
+    "Number of routed reaches",
+    "Minimum reach travel time",
+    "Maximum reach travel time",
+    "Minimum cumulative travel time",
+    "Maximum cumulative travel time",
+    "Missing cumulative travel times",
+    "Gage reach ID",
+    "Gage reach cumulative travel time"
+  ),
+
+  value = c(
+    nrow(routing_report),
+
+    paste(
+      round(
+        min(
+          routing_report$travel_time_hr,
+          na.rm = TRUE
+        ),
+        5
+      ),
+      "hours"
+    ),
+
+    paste(
+      round(
+        max(
+          routing_report$travel_time_hr,
+          na.rm = TRUE
+        ),
+        5
+      ),
+      "hours"
+    ),
+
+    paste(
+      round(
+        min(
+          routing_report$cumulative_travel_time_hr,
+          na.rm = TRUE
+        ),
+        5
+      ),
+      "hours"
+    ),
+
+    paste(
+      round(
+        max(
+          routing_report$cumulative_travel_time_hr,
+          na.rm = TRUE
+        ),
+        2
+      ),
+      "hours"
+    ),
+
+    sum(
+      is.na(
+        routing_report$cumulative_travel_time_hr
+      )
+    ),
+
+    as.character(
+      gage_reach_id
+    ),
+
+    paste(
+      round(
+        gage_routing$cumulative_travel_time_hr[1],
+        2
+      ),
+      "hours"
+    )
+  )
+)
+
+knitr::kable(
+  routing_metrics,
+  caption = "Synthetic-network pulse-routing metrics"
+)
+
+ggplot(
+  routing_report,
+  aes(
+    x = cumulative_travel_time_hr
+  )
+) +
+
+  geom_histogram(
+    bins = 25,
+    fill = "#58A9D4",
+    color = "white"
+  ) +
+
+  labs(
+    title = "Distribution of cumulative network travel times",
+    x = "Cumulative travel time (hours)",
+    y = "Number of reaches"
+  ) +
+
+  theme_minimal() +
+
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      color = "#17324D"
+    ),
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Results
+
+The December 2004 storm produced 157.48 mm of total precipitation. Using the basin-wide runoff coefficient of 0.3172, the modeled effective precipitation was 49.95 mm.
+
+The synthetic network contains 5,292 reaches and 5,293 network nodes. The maximum cumulative travel time through the network was 15 hours, and the gage reach had a cumulative travel time of 15 hours.
+
+The observed discharge peak was 120.70 m³/s on December 28, 2004 at 01:00 UTC. The maximum observed hourly precipitation was 7.62 mm/hr on December 26, 2004 at 21:00 UTC.
+
+### Static composite figure
+
+```{r}
+knitr::include_graphics(
+  "D:/watershed-project/outputs/elder_creek_storm_pulse_11x17.png"
+)
+```
+
+### Synchronized animation
+
+The synchronized animation is available below:
+
+[Download the Elder Creek storm-pulse animation](outputs/elder_creek_phase_7_bright_header_dec26.gif)
+
+## Assumptions and limitations
+
+This project uses a simplified event-based model of storm-pulse movement through the Elder Creek synthetic stream network.
+
+The main assumptions are:
+
+- Effective precipitation is calculated using one basin-wide runoff coefficient of 0.3172.
+- The same basin-wide precipitation signal is applied throughout the network.
+- Stream reaches are represented as directed lines flowing toward the gage.
+- Strahler order describes network branching structure.
+- Travel time is based on reach length and an effective travel-time coefficient.
+- The 15-hour travel time represents a modeled reference lag, not a measured channel velocity.
+- The network animation represents pulse arrival, not measured discharge within every reach.
+- The model does not estimate flood depth, channel cross-sectional area, hydraulic velocity, or inundation extent.
+- DEM-derived elevations and slopes may contain local errors or artifacts.
+- Observed discharge and precipitation measurements represent conditions at their respective stations and are not direct measurements for every reach in the network.
+
+The results should therefore be interpreted as a transparent visualization of storm-pulse timing through a synthetic stream network rather than as a physically complete hydraulic or flood-inundation model.
