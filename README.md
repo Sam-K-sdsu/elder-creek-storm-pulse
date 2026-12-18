@@ -41,3 +41,8 @@ data/discharge_raw.csv
 ```
 ## Reaches data 
  The file `reaches_clean.rds` and `routing_reaches` are calulated with the watershed-project just use the `Elder Syntheic Streams Strahler use.shp` as the imput for reaches file section.  
+ 
+ ## Citation
+
+Kohnen, Samantha. *Elder Creek Storm Pulse Report*. Version 1.0.0, 2026.  
+https://github.com/Sam-K-sdsu/elder-creek-storm-pulse
