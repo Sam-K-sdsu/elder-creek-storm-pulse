@@ -1,7 +1,7 @@
 <<<<<<< HEAD
 # elder-creek-storm-pulse
 =======
-# Storm Pulse Through a Synthetic Stream Network
+# Storm Pulse Routing through a Synthetic Stream Network for Elder Creek Watershed, CA
 
 This project visualizes a December 2004 storm pulse moving through a synthetic stream network in the Elder Creek watershed near Paskenta, California.
 
