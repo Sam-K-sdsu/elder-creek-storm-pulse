@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Elder Creek Storm Pulse Report"
+message: "If you use this project, please cite it."
+type: software
+authors:
+  - family-names: Kohnen
+    given-names: Samantha
+repository-code: "https://github.com/Sam-K-sdsu/elder-creek-storm-pulse"
+url: "https://sam-k-sdsu.github.io/elder-creek-storm-pulse/"
+version: "1.0.0"
+license: MIT
