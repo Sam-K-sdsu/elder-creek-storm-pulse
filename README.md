@@ -34,6 +34,8 @@ Download the continuous discharge data for USGS station 11379500, Elder Creek ne
 - [USGS monitoring station](https://waterdata.usgs.gov/monitoring-location/USGS-11379500)
 - [USGS continuous discharge query](https://waterservices.usgs.gov/nwis/iv/?format=rdb&sites=11379500&startDT=2004-12-25&endDT=2004-12-30&parameterCd=00060&siteStatus=all)
 
+The USGS parameter code 00060 represents discharge in cubic feet per second.
+
 Save the downloaded data as:
 
 ```text
