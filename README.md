@@ -27,3 +27,17 @@ The animation represents modeled pulse arrival through the synthetic network. It
 >>>>>>> 83b5abc (Add Elder Creek storm pulse project)
 >>>>>>> 
 
+## Raw discharge data
+
+The file `data/discharge_raw.csv` is not included in this repository because it exceeds GitHub's 100 MB file limit.
+
+To reproduce the analysis:
+
+1. Download the raw discharge data for Elder Creek near Paskenta, CA (USGS gage 11379500) for December 25–30, 2004.
+2. Save the downloaded file as:
+
+```text
+data/discharge_raw.csv
+```
+## Reaches data 
+ The file `reaches_clean.rds` and `routing_reaches` are calulated with the watershed-project just use the `Elder Syntheic Streams Strahler use.shp` as the imput for reaches file section.  
