@@ -1,0 +1,27 @@
+<<<<<<< HEAD
+# elder-creek-storm-pulse
+=======
+# Storm Pulse Through a Synthetic Stream Network
+
+This project visualizes a December 2004 storm pulse moving through a synthetic stream network in the Elder Creek watershed near Paskenta, California.
+
+## Study area
+
+- Watershed: Elder Creek
+- USGS gage: 11379500
+- Storm period: December 25–30, 2004
+- Network reaches: 5,292
+- Maximum cumulative travel time: 15 hours
+
+## Main outputs
+
+- Quarto summary report
+- Synthetic stream-network metrics
+- Effective-precipitation analysis
+- Length-based pulse-routing analysis
+- Synchronized three-panel animation
+
+## Important limitation
+
+The animation represents modeled pulse arrival through the synthetic network. It is not a hydraulic flood model and does not estimate flood depth, channel velocity, or inundation extent.
+>>>>>>> 83b5abc (Add Elder Creek storm pulse project)
